@@ -221,7 +221,7 @@ const MyNotifications = () => {
       {notifications.length === 0 ? (
         <p>暂无消息提醒</p>
       ) : (
-        <div style={{ display: "grid", gap: "10px", maxWidth: "760px" }}>
+        <div style={{ display: "grid", gap: "10px", width: "100%", maxWidth: "760px" }}>
           {notifications.map((item) => (
             <div
               key={item.id}
@@ -232,7 +232,7 @@ const MyNotifications = () => {
                 opacity: item.isRead ? 0.72 : 1,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px", gap: "8px", flexWrap: "wrap" }}>
                 <div style={{ fontWeight: "bold" }}>{item.title}</div>
                 <button
                   onClick={() => handleMarkRead(item)}
@@ -252,7 +252,7 @@ const MyNotifications = () => {
               </div>
               <div style={{ marginBottom: "6px", color: "#454d4e" }}>{item.message}</div>
               {item.type === "question" && item.action?.promptId && (
-                <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", marginBottom: "8px", flexWrap: "wrap" }}>
                   <button
                     onClick={() => handlePromptAction({ ...item.action, notificationId: item.notificationId }, true)}
                     disabled={processingPromptId === item.action.promptId}

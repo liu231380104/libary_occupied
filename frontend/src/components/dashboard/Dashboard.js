@@ -54,6 +54,7 @@ function isFreshFloatingNotice(item) {
 }
 
 const Dashboard = () => {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
   const [role, setRole] = useState(null);
   const [username, setUsername] = useState("");
   const [creditScore, setCreditScore] = useState(null);
@@ -68,6 +69,12 @@ const Dashboard = () => {
       return [];
     }
   });
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     // 从 token 解析 role，而不是从 localStorage
@@ -210,48 +217,84 @@ const Dashboard = () => {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", color: THEME.text }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: isMobile ? "column" : "row",
+        minHeight: "100vh",
+        color: THEME.text,
+        paddingBottom: isMobile ? "88px" : 0,
+      }}
+    >
       <aside
         style={{
-          width: "220px",
+          width: isMobile ? "100%" : "220px",
           backgroundColor: THEME.asideBg,
-          borderRight: `1px solid ${THEME.border}`,
-          padding: "20px",
+          borderRight: isMobile ? "none" : `1px solid ${THEME.border}`,
+          borderBottom: isMobile ? "none" : `1px solid ${THEME.border}`,
+          padding: isMobile ? "0" : "20px",
+          position: isMobile ? "fixed" : "static",
+          left: isMobile ? 0 : "auto",
+          right: isMobile ? 0 : "auto",
+          bottom: isMobile ? 0 : "auto",
+          zIndex: isMobile ? 1200 : "auto",
+          boxShadow: isMobile ? "0 -6px 18px rgba(0,0,0,0.12)" : "none",
         }}
       >
-        <h3 style={{ color: THEME.text }}>导航</h3>
-        <ul style={{ listStyle: "none", padding: 0 }}>
-          <li>
+        {isMobile ? null : (
+          <h3 style={{ color: THEME.text, margin: "0 0 16px 0" }}>导航</h3>
+        )}
+        <ul
+          style={{
+            listStyle: "none",
+            padding: isMobile ? "8px 10px calc(8px + env(safe-area-inset-bottom, 0px))" : 0,
+            margin: 0,
+            display: "flex",
+            flexDirection: isMobile ? "row" : "column",
+            gap: isMobile ? "8px" : 0,
+            justifyContent: isMobile ? "space-between" : "flex-start",
+            alignItems: "stretch",
+            overflowX: isMobile ? "visible" : "visible",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+          <li style={{ flex: isMobile ? 1 : "unset" }}>
             <button
               onClick={() => setActiveTab("seatMap")}
               style={{
                 width: "100%",
-                marginBottom: "8px",
-                padding: "8px",
+                minWidth: 0,
+                whiteSpace: "nowrap",
+                marginBottom: 0,
+                padding: isMobile ? "10px 6px" : "8px",
                 backgroundColor: activeTab === "seatMap" ? THEME.primary : "#fff",
                 color: activeTab === "seatMap" ? THEME.primaryText : THEME.btnText,
                 border: `1px solid ${THEME.border}`,
                 borderRadius: "4px",
                 cursor: "pointer",
+                fontSize: isMobile ? "12px" : "14px",
               }}
             >
               座位地图
             </button>
           </li>
           {role !== "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("reservations")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "reservations" ? THEME.primary : "#fff",
                   color: activeTab === "reservations" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 我的预约
@@ -259,19 +302,22 @@ const Dashboard = () => {
             </li>
           )}
           {role !== "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("notifications")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "notifications" ? THEME.primary : "#fff",
                   color: activeTab === "notifications" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 消息提醒
@@ -279,19 +325,22 @@ const Dashboard = () => {
             </li>
           )}
           {role !== "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("myCredit")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "myCredit" ? THEME.primary : "#fff",
                   color: activeTab === "myCredit" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 我的信誉分
@@ -299,19 +348,22 @@ const Dashboard = () => {
             </li>
           )}
           {role !== "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("myReports")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "myReports" ? THEME.primary : "#fff",
                   color: activeTab === "myReports" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 我的举报
@@ -319,19 +371,22 @@ const Dashboard = () => {
             </li>
           )}
           {role === "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("adminReports")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "adminReports" ? THEME.primary : "#fff",
                   color: activeTab === "adminReports" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 举报中心
@@ -339,19 +394,22 @@ const Dashboard = () => {
             </li>
           )}
           {role === "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("adminCredit")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "adminCredit" ? THEME.primary : "#fff",
                   color: activeTab === "adminCredit" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 信誉统计
@@ -359,19 +417,22 @@ const Dashboard = () => {
             </li>
           )}
            {role === "admin" && (
-            <li>
+            <li style={{ flex: isMobile ? 1 : "unset" }}>
               <button
                 onClick={() => setActiveTab("simulateMonitor")}
                 style={{
                   width: "100%",
-                  marginBottom: "8px",
-                  padding: "8px",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
+                  marginBottom: 0,
+                  padding: isMobile ? "10px 6px" : "8px",
                   backgroundColor:
                     activeTab === "simulateMonitor" ? THEME.primary : "#fff",
                   color: activeTab === "simulateMonitor" ? THEME.primaryText : THEME.btnText,
                   border: `1px solid ${THEME.border}`,
                   borderRadius: "4px",
                   cursor: "pointer",
+                  fontSize: isMobile ? "12px" : "14px",
                 }}
               >
                 图片采样监控
@@ -379,15 +440,15 @@ const Dashboard = () => {
             </li>
           )}
         </ul>
-        <div style={{ marginTop: "30px" }}>
+        <div style={{ marginTop: isMobile ? "8px" : "30px", padding: isMobile ? "0 10px 10px" : 0 }}>
           <button
             onClick={() => {
               sessionStorage.clear();
               window.location.href = "/login";
             }}
             style={{
-              width: "100%",
-              padding: "8px",
+              width: isMobile ? "100%" : "100%",
+              padding: isMobile ? "10px 12px" : "8px",
               backgroundColor: THEME.danger,
               color: "#fff",
               border: "none",
@@ -400,8 +461,8 @@ const Dashboard = () => {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: "20px" }}>
-        <h2>欢迎来到图书馆座位管理系统</h2>
+      <main style={{ flex: 1, padding: isMobile ? "14px 12px" : "20px", paddingBottom: isMobile ? "24px" : "20px" }}>
+        <h2 style={{ marginTop: 0, fontSize: isMobile ? "20px" : "26px" }}>欢迎来到图书馆座位管理系统</h2>
         <p>
           {role === "admin" ? "管理员" : "用户"}：{username || "未登录"}
         </p>
@@ -409,6 +470,7 @@ const Dashboard = () => {
           <div
             style={{
               display: "inline-flex",
+              flexWrap: isMobile ? "wrap" : "nowrap",
               gap: "10px",
               alignItems: "center",
               padding: "8px 12px",
@@ -458,10 +520,11 @@ const Dashboard = () => {
         <div
           style={{
             position: "fixed",
-            right: "20px",
-            top: "20px",
+            right: isMobile ? "12px" : "20px",
+            left: isMobile ? "12px" : "auto",
+            top: isMobile ? "12px" : "20px",
             zIndex: 1200,
-            width: "360px",
+            width: isMobile ? "auto" : "360px",
             borderRadius: "10px",
             border:
               floatingNotice.type === "danger"

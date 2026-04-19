@@ -44,6 +44,7 @@ const MyCreditStats = () => {
             padding: "10px 12px",
             background: "#f1eee8",
             borderRadius: "6px",
+            flex: "1 1 180px",
           }}
         >
           当前信誉分：{profile?.credit_score ?? 0}
@@ -53,6 +54,7 @@ const MyCreditStats = () => {
             padding: "10px 12px",
             background: "#f1eee8",
             borderRadius: "6px",
+            flex: "1 1 180px",
           }}
         >
           入座奖励次数：{summary?.rewardCount ?? 0}
@@ -62,6 +64,7 @@ const MyCreditStats = () => {
             padding: "10px 12px",
             background: "#f1eee8",
             borderRadius: "6px",
+            flex: "1 1 180px",
           }}
         >
           超时违规次数：{summary?.violationCount ?? 0}
@@ -71,6 +74,7 @@ const MyCreditStats = () => {
             padding: "10px 12px",
             background: "#f1eee8",
             borderRadius: "6px",
+            flex: "1 1 180px",
           }}
         >
           举报驳回次数：{summary?.invalidReportCount ?? 0}
@@ -83,6 +87,7 @@ const MyCreditStats = () => {
             color: profile?.status === "frozen" ? "#7a4f4a" : "#476457",
             border: `1px solid ${profile?.status === "frozen" ? "#b78a84" : "#8ca79a"}`,
             fontWeight: 600,
+            flex: "1 1 180px",
           }}
         >
           账号状态：{profile?.status === "frozen" ? "冻结" : "正常"}
@@ -94,7 +99,7 @@ const MyCreditStats = () => {
         <p>暂无信誉分变动记录</p>
       ) : (
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <table style={{ width: "100%", minWidth: "560px", borderCollapse: "collapse" }}>
             <thead>
               <tr
                 style={{

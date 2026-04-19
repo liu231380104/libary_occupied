@@ -56,11 +56,12 @@ const MyReports = () => {
       {reports.length === 0 ? (
         <p>暂无举报记录</p>
       ) : (
+        <div style={{ overflowX: "auto", marginTop: "15px" }}>
         <table
           style={{
             width: "100%",
+            minWidth: "720px",
             borderCollapse: "collapse",
-            marginTop: "15px",
           }}
         >
           <thead>
@@ -125,6 +126,7 @@ const MyReports = () => {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

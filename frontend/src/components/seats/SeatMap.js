@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import api, { API_BASE_URL, API_ORIGIN } from "../../services/api";
+import api from "../../services/api";
 import { getUserRole } from "../../utils/tokenUtils";
 
 const THEME = {
@@ -24,6 +24,7 @@ const THEME = {
 const LEAVE_ITEM_TIMEOUT_MINUTES = 15;
 
 const SeatMap = () => {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
   const [role, setRole] = useState(null);
   const [areas, setAreas] = useState([]);
   const [selectedArea, setSelectedArea] = useState("");
@@ -56,6 +57,12 @@ const SeatMap = () => {
   const [nowTs, setNowTs] = useState(Date.now());
   const refreshLockRef = useRef(false);
   const pendingRefreshRef = useRef(false);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     // 从 token 解析 role
@@ -178,7 +185,7 @@ const SeatMap = () => {
   useEffect(() => {
     if (!selectedArea || typeof EventSource === "undefined") return undefined;
 
-    const streamUrl = `${API_BASE_URL}/seats/stream?area=${encodeURIComponent(selectedArea)}&_=${Date.now()}`;
+    const streamUrl = `http://localhost:5000/api/seats/stream?area=${encodeURIComponent(selectedArea)}&_=${Date.now()}`;
     const source = new EventSource(streamUrl);
 
     const handleSeatUpdate = () => {
@@ -292,14 +299,14 @@ const SeatMap = () => {
 
     if (/^https?:\/\//i.test(rawUrl)) return withCache(rawUrl);
     const normalized = rawUrl.startsWith("/") ? rawUrl : `/${rawUrl}`;
-    return withCache(`${API_ORIGIN}${normalized}`);
+    return withCache(`http://localhost:5000${normalized}`);
   };
 
   const seatWithPreview = seats.find((seat) => seat?.seat_preview_url);
   const seatMapPreviewUrl = toAbsoluteAssetUrl(seatWithPreview?.seat_preview_url, previewCacheKey);
   const seatMapNaturalWidth = Number(seatWithPreview?.seat_preview_size?.width) || 1280;
   const seatMapNaturalHeight = Number(seatWithPreview?.seat_preview_size?.height) || 720;
-  const seatMapDisplayWidth = 520;
+  const seatMapDisplayWidth = isMobile ? 320 : 520;
   const seatMapDisplayHeight = Math.round(
     (seatMapDisplayWidth * seatMapNaturalHeight) / Math.max(seatMapNaturalWidth, 1),
   );
@@ -528,11 +535,11 @@ const SeatMap = () => {
   if (error) return <div>{error}</div>;
 
   return (
-    <div style={{ padding: "20px", backgroundColor: THEME.pageBg, color: THEME.text, borderRadius: "10px" }}>
+    <div style={{ padding: isMobile ? "12px" : "20px", backgroundColor: THEME.pageBg, color: THEME.text, borderRadius: "10px" }}>
       <div
         style={{
           display: "flex",
-          alignItems: "center",
+          alignItems: isMobile ? "flex-start" : "center",
           justifyContent: "space-between",
           gap: "12px",
           flexWrap: "wrap",
@@ -542,16 +549,16 @@ const SeatMap = () => {
         <h2 style={{ margin: 0 }}>
           {selectedArea ? `${selectedArea}座位图` : "座位图"}
         </h2>
-        <div style={{ color: THEME.mutedText, fontSize: "13px", marginLeft: "auto", marginRight: "8px" }}>
+        <div style={{ color: THEME.mutedText, fontSize: "13px", marginLeft: isMobile ? 0 : "auto", marginRight: "8px" }}>
           最近识别：{lastDetectionAt ? new Date(lastDetectionAt).toLocaleTimeString("zh-CN") : "尚未检测"}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", width: isMobile ? "100%" : "auto" }}>
           <label htmlFor="seat-area-select">区域：</label>
           <select
             id="seat-area-select"
             value={selectedArea}
             onChange={handleAreaChange}
-            style={{ padding: "6px 8px", minWidth: "160px" }}
+            style={{ padding: "6px 8px", minWidth: isMobile ? "120px" : "160px" }}
           >
             {areas.length === 0 ? (
               <option value="">暂无区域</option>
@@ -649,9 +656,10 @@ const SeatMap = () => {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(4, 1fr)",
             gap: "10px",
-            maxWidth: "600px",
+            maxWidth: isMobile ? "100%" : "600px",
+            width: isMobile ? "100%" : "auto",
           }}
         >
           {orderedSeats.map((seat) => (
@@ -663,8 +671,8 @@ const SeatMap = () => {
                   key={seat.seat_id}
                   data-seat-id={seat.seat_id}
                   style={{
-                    width: "100px",
-                    height: "100px",
+                    width: isMobile ? "100%" : "100px",
+                    minHeight: isMobile ? "96px" : "100px",
                     backgroundColor: getSeatColor(seat.status),
                     border: highlightedSeatId === seat.seat_id
                       ? `2px solid ${THEME.focus}`
@@ -727,9 +735,9 @@ const SeatMap = () => {
           ))}
         </div>
 
-        <div style={{ minWidth: "520px", flex: "1 1 520px" }}>
+        <div style={{ minWidth: isMobile ? "100%" : "520px", flex: isMobile ? "1 1 100%" : "1 1 520px" }}>
           <h3 style={{ marginTop: 0, marginBottom: "8px" }}>座位图</h3>
-          <div style={{ display: "flex", gap: "12px", alignItems: "stretch", flexWrap: "nowrap" }}>
+          <div style={{ display: "flex", gap: "12px", alignItems: "stretch", flexWrap: isMobile ? "wrap" : "nowrap" }}>
             {seatMapPreviewUrl ? (
               <div
                 style={{
@@ -847,8 +855,8 @@ const SeatMap = () => {
 
             <div
               style={{
-                width: "180px",
-                minWidth: "180px",
+                width: isMobile ? "100%" : "180px",
+                minWidth: isMobile ? "100%" : "180px",
                 border: `1px solid ${THEME.border}`,
                 borderRadius: "8px",
                 background: THEME.panelBg,
@@ -899,7 +907,7 @@ const SeatMap = () => {
 
       <div style={{ marginTop: "20px" }}>
         <h3>图例</h3>
-        <div style={{ display: "flex", gap: "20px" }}>
+        <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{

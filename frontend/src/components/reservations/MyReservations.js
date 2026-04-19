@@ -93,7 +93,7 @@ const MyReservations = () => {
   if (error) return <div>{error}</div>;
 
   return (
-    <div style={{ marginTop: "30px", background: "#fcfbf8", border: "1px solid #d8d2c9", borderRadius: "10px", padding: "14px" }}>
+    <div style={{ marginTop: "24px", background: "#fcfbf8", border: "1px solid #d8d2c9", borderRadius: "10px", padding: "14px" }}>
       <h3>我的预约记录</h3>
       <div
         style={{
@@ -127,7 +127,9 @@ const MyReservations = () => {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  alignItems: "center",
+                  alignItems: "flex-start",
+                  gap: "10px",
+                  flexWrap: "wrap",
                 }}
               >
                 <div>
@@ -160,7 +162,7 @@ const MyReservations = () => {
                     </span>
                   </p>
                 </div>
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                   {reservation.res_status === "pending" && (
                     <>
                       <button
@@ -174,6 +176,7 @@ const MyReservations = () => {
                           border: "none",
                           borderRadius: "4px",
                           cursor: "pointer",
+                          minWidth: "110px",
                         }}
                       >
                         已入座
@@ -189,6 +192,7 @@ const MyReservations = () => {
                           border: "none",
                           borderRadius: "4px",
                           cursor: "pointer",
+                          minWidth: "110px",
                         }}
                       >
                         取消预约
@@ -206,6 +210,7 @@ const MyReservations = () => {
                         border: "none",
                         borderRadius: "4px",
                         cursor: "pointer",
+                        minWidth: "110px",
                       }}
                     >
                       已离开
