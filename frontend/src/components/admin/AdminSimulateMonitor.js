@@ -165,25 +165,6 @@ const VIOLATION_DURATION_STYLE = {
   color: THEME.danger,
 };
 
-const LOG_CONSOLE_STYLE = {
-  padding: "12px",
-  borderRadius: "10px",
-  background: "#0a0a0a",
-  color: "#00ff00",
-  fontFamily: '"Courier New", monospace',
-  fontSize: "12px",
-  lineHeight: "1.6",
-  maxHeight: "300px",
-  overflowY: "auto",
-  border: `1px solid ${THEME.border}`,
-};
-
-const LOG_LINE_STYLE = {
-  marginBottom: "4px",
-  whiteSpace: "pre-wrap",
-  wordWrap: "break-word",
-};
-
 const LIVE_PREVIEW_STYLE = {
   width: "100%",
   height: "auto",
@@ -230,7 +211,7 @@ const AdminSimulateMonitor = () => {
 
   // 模拟器数据
   const [simulateData, setSimulateData] = useState(null);
-  const [statusHistory, setStatusHistory] = useState([]);
+  const [, setStatusHistory] = useState([]);
   const [livePreviewUrl, setLivePreviewUrl] = useState("");
 
   // UI 状态
@@ -659,7 +640,7 @@ const AdminSimulateMonitor = () => {
   }, [editorBoxes, selectedBoxIndex]);
 
   /**
-   * 启动模拟采样
+   * 启动采样
    */
   const handleStartSimulation = async () => {
     try {
@@ -672,7 +653,7 @@ const AdminSimulateMonitor = () => {
         setLivePreviewUrl("");
         setSimulateData(null);
         setIsRunning(true);
-        setStatusHistory(["[启动] 模拟采样已启动"]);
+        setStatusHistory(["[启动] 采样已启动"]);
         fetchSimulateStatus();
         // 启动轮询
         startPolling();
@@ -680,7 +661,7 @@ const AdminSimulateMonitor = () => {
         setErrorMsg(resp.data?.error || "启动失败");
       }
     } catch (error) {
-      console.error("启动模拟采样失败:", error);
+      console.error("启动采样失败:", error);
       setErrorMsg(error.response?.data?.error || error.message || "启动失败");
     } finally {
       setIsLoading(false);
@@ -688,7 +669,7 @@ const AdminSimulateMonitor = () => {
   };
 
   /**
-   * 停止模拟采样
+   * 停止采样
    */
   const handleStopSimulation = async () => {
     try {
@@ -698,12 +679,12 @@ const AdminSimulateMonitor = () => {
       if (resp.data?.success) {
         setIsRunning(false);
         stopPolling();
-        setStatusHistory((prev) => [...prev, "[停止] 模拟采样已停止"]);
+        setStatusHistory((prev) => [...prev, "[停止] 采样已停止"]);
       } else {
         setErrorMsg(resp.data?.error || "停止失败");
       }
     } catch (error) {
-      console.error("停止模拟采样失败:", error);
+      console.error("停止采样失败:", error);
       setErrorMsg(error.response?.data?.error || error.message || "停止失败");
     } finally {
       setIsLoading(false);
@@ -796,7 +777,7 @@ const AdminSimulateMonitor = () => {
   };
 
   /**
-   * 获取模拟器状态
+   * 获取采样状态
    */
   const fetchSimulateStatus = async () => {
     if (statusFetchingRef.current) return;
@@ -826,7 +807,7 @@ const AdminSimulateMonitor = () => {
         }
       }
     } catch (error) {
-      console.error("获取模拟器状态失败:", error);
+      console.error("获取采样状态失败:", error);
       // 继续轮询，避免一次失败就停止
     } finally {
       statusFetchingRef.current = false;
@@ -1006,25 +987,15 @@ const AdminSimulateMonitor = () => {
           0%, 100% { opacity: 1; }
           50% { opacity: 0.5; }
         }
-        .log-console::-webkit-scrollbar {
-          width: 6px;
-        }
-        .log-console::-webkit-scrollbar-track {
-          background: #1a1a1a;
-        }
-        .log-console::-webkit-scrollbar-thumb {
-          background: #00ff00;
-          border-radius: 3px;
-        }
       `}</style>
 
       {/* ====== 页面标题 ====== */}
       <div style={HERO_STYLE}>
         <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700 }}>
-          🎥 实时模拟采样监控
+          🎥 实时采样监控
         </h1>
         <p style={{ margin: "8px 0 0 0", fontSize: "13px", color: THEME.muted }}>
-          通过图片文件夹循环进行座位监控模拟，实时展示检测结果和违规统计
+          通过图片文件夹循环进行座位监控，实时展示检测结果和违规统计
         </p>
       </div>
 
@@ -1035,7 +1006,7 @@ const AdminSimulateMonitor = () => {
           onClick={handleStartSimulation}
           disabled={isRunning || isLoading}
         >
-          {isLoading && isRunning === false ? "启动中..." : "▶ 启动模拟采样"}
+          {isLoading && isRunning === false ? "启动中..." : "▶ 启动采样"}
         </button>
 
         <button
@@ -1079,7 +1050,7 @@ const AdminSimulateMonitor = () => {
       )}
 
       <div style={{ ...HERO_STYLE, marginTop: "12px" }}>
-        <h2 style={SECTION_TITLE_STYLE}>⚙️ 模拟座位配置</h2>
+        <h2 style={SECTION_TITLE_STYLE}>⚙️ 座位配置</h2>
         <div style={{ fontSize: "12px", color: THEME.muted, marginBottom: "8px" }}>
           当前使用配置文件：<code>{seatConfigPath || "(未加载)"}</code>
         </div>
@@ -1265,7 +1236,7 @@ const AdminSimulateMonitor = () => {
             style={PRIMARY_BUTTON_STYLE(seatConfigSaving || isRunning)}
             disabled={seatConfigSaving || isRunning}
             onClick={handleSaveSeatConfig}
-            title={isRunning ? "请先停止模拟再保存配置" : "保存配置"}
+            title={isRunning ? "请先停止采样再保存配置" : "保存配置"}
           >
             {seatConfigSaving ? "保存中..." : "保存座位配置"}
           </button>
@@ -1273,7 +1244,7 @@ const AdminSimulateMonitor = () => {
             style={{ ...PRIMARY_BUTTON_STYLE(syncingToDb || isRunning), background: THEME.success }}
             disabled={syncingToDb || isRunning}
             onClick={handleSaveAndSyncSeats}
-            title={isRunning ? "请先停止模拟再同步" : "保存并同步到座位地图/数据库"}
+            title={isRunning ? "请先停止采样再同步" : "保存并同步到座位地图/数据库"}
           >
             {syncingToDb ? "同步中..." : "保存并同步到座位地图"}
           </button>
@@ -1431,44 +1402,7 @@ const AdminSimulateMonitor = () => {
         </div>
       </div>
 
-      {/* ====== 采样日志控制台 ====== */}
-      <div style={{ ...HERO_STYLE, marginTop: "16px" }}>
-        <h2 style={SECTION_TITLE_STYLE}>📝 采样日志</h2>
-        <div style={LOG_CONSOLE_STYLE} className="log-console">
-          {statusHistory.length > 0 ? (
-            statusHistory.map((line, idx) => (
-              <div key={idx} style={LOG_LINE_STYLE}>
-                {line}
-              </div>
-            ))
-          ) : (
-            <div style={LOG_LINE_STYLE}>$ 等待日志输出...</div>
-          )}
-        </div>
-        <div style={{ marginTop: "8px", fontSize: "12px", color: THEME.muted }}>
-          💡 显示最近50条采样记录
-        </div>
-      </div>
 
-      {/* ====== 原始数据面板（仅用于调试） ====== */}
-      {simulateData && (
-        <div style={{ ...HERO_STYLE, marginTop: "16px" }}>
-          <h2 style={SECTION_TITLE_STYLE}>🔧 原始数据（调试）</h2>
-          <pre
-            style={{
-              background: "#f5f5f5",
-              padding: "12px",
-              borderRadius: "8px",
-              fontSize: "11px",
-              overflow: "auto",
-              maxHeight: "200px",
-              color: THEME.text,
-            }}
-          >
-            {JSON.stringify(simulateData, null, 2)}
-          </pre>
-        </div>
-      )}
     </div>
   );
 };
